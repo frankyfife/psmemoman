@@ -4,7 +4,7 @@ public enum NewCardType
 {
     Ps2Pcsx2_8, Ps2Pcsx2_16, Ps2Pcsx2_32, Ps2Pcsx2_64,
     Ps2Ps3Vm2,
-    Ps2NoEcc_8,   // OPL .vmc, MemCard PRO2 / SD2PSX .mc2, .bin
+    Ps2NoEcc_8,   // OPL .vmc, SD2PSX / sd2psXtd .mcd, MemCard PRO2 .mc2, .bin
     Ps1Raw,       // .mcr .mcd .mc .srm .ps
     Ps1Ps3Vm1,
     Ps1Gme,
@@ -26,7 +26,7 @@ public static class CardIO
 
     public static string OpenFilter =>
         L.T("Alle Memory Cards", "All memory cards") + "|*.ps2;*.vm2;*.vmc;*.mc2;*.bin;*.mcr;*.mcd;*.mc;*.gme;*.vgs;*.mem;*.vmp;*.vm1;*.srm;*.ps;*.ddf;*.mci;*.psm;*.raw;*.img|" +
-        L.T("PS2-Karten", "PS2 cards") + " (*.ps2;*.vm2;*.vmc;*.mc2;*.bin)|*.ps2;*.vm2;*.vmc;*.mc2;*.bin|" +
+        L.T("PS2-Karten", "PS2 cards") + " (*.ps2;*.vm2;*.vmc;*.mc2;*.mcd;*.bin)|*.ps2;*.vm2;*.vmc;*.mc2;*.mcd;*.bin|" +
         L.T("PS1-Karten", "PS1 cards") + " (*.mcr;*.mcd;*.mc;*.gme;*.vgs;*.mem;*.vmp;*.vm1;*.srm)|*.mcr;*.mcd;*.mc;*.gme;*.vgs;*.mem;*.vmp;*.vm1;*.srm;*.ps;*.ddf;*.mci;*.psm|" +
         L.T("Alle Dateien", "All files") + "|*.*";
 
@@ -45,14 +45,15 @@ public static class CardIO
                 ".ps2" => "PCSX2 (.ps2)",
                 ".vm2" => L.T("PS3 virtuelle Karte (.VM2)", "PS3 virtual card (.VM2)"),
                 ".vmc" => "OPL VMC (.vmc)",
-                ".mc2" => "MemCard PRO2 / SD2PSX (.mc2)",
+                ".mc2" => "MemCard PRO2 (.mc2)",
+                ".mcd" => "SD2PSX / sd2psXtd (.mcd)",
                 ".bin" => L.T("Rohabbild (.bin)", "Raw image (.bin)"),
                 _ => L.T($"PS2-Abbild ({ext})", $"PS2 image ({ext})")
             };
         return ext switch
         {
             ".mcr" => "ePSXe/PCSX (.mcr)",
-            ".mcd" => "DuckStation/ePSXe (.mcd)",
+            ".mcd" => "DuckStation / ePSXe / SD2PSX / sd2psXtd (.mcd)",
             ".mc" => L.T("Rohabbild (.mc)", "Raw image (.mc)"),
             ".gme" => "DexDrive (.gme)",
             ".vgs" or ".mem" => "VGS/Bleem (.vgs)",
@@ -63,7 +64,6 @@ public static class CardIO
             _ => L.T($"PS1-Abbild ({ext})", $"PS1 image ({ext})")
         };
     }
-
     /// <summary>Opens any supported card from a file or folder.</summary>
     public static MemoryCard Open(string path)
     {
@@ -137,8 +137,8 @@ public static class CardIO
     public static (string ext, string filter) NewCardFile(NewCardType t) => t switch
     {
         NewCardType.Ps2Ps3Vm2 => (".VM2", "PS3 VM2 (*.VM2)|*.VM2"),
-        NewCardType.Ps2NoEcc_8 => (".vmc", "OPL VMC (*.vmc)|*.vmc|MemCard PRO2 / SD2PSX (*.mc2)|*.mc2|" + L.T("Rohabbild", "Raw image") + " (*.bin)|*.bin"),
-        NewCardType.Ps1Raw => (".mcr", "PS1 Raw (*.mcr)|*.mcr|DuckStation (*.mcd)|*.mcd|RetroArch (*.srm)|*.srm|" + L.T("Rohabbild", "Raw image") + " (*.mc)|*.mc"),
+        NewCardType.Ps2NoEcc_8 => (".vmc", "OPL VMC (*.vmc)|*.vmc|SD2PSX / sd2psXtd (*.mcd)|*.mcd|MemCard PRO2 (*.mc2)|*.mc2|" + L.T("Rohabbild", "Raw image") + " (*.bin)|*.bin"),
+        NewCardType.Ps1Raw => (".mcr", "PS1 Raw (*.mcr)|*.mcr|DuckStation / SD2PSX / sd2psXtd (*.mcd)|*.mcd|RetroArch (*.srm)|*.srm|" + L.T("Rohabbild", "Raw image") + " (*.mc)|*.mc"),
         NewCardType.Ps1Ps3Vm1 => (".VM1", "PS3 VM1 (*.VM1)|*.VM1"),
         NewCardType.Ps1Gme => (".gme", "DexDrive (*.gme)|*.gme"),
         NewCardType.Ps1Vgs => (".vgs", "VGS (*.vgs)|*.vgs|Bleem (*.mem)|*.mem"),
@@ -153,8 +153,8 @@ public static class CardIO
         NewCardType.Ps2Pcsx2_32 => "PS2 – PCSX2 32 MB (.ps2)",
         NewCardType.Ps2Pcsx2_64 => "PS2 – PCSX2 64 MB (.ps2)",
         NewCardType.Ps2Ps3Vm2 => L.T("PS2 – PS3 virtuelle Karte 8 MB (.VM2)", "PS2 – PS3 virtual card 8 MB (.VM2)"),
-        NewCardType.Ps2NoEcc_8 => L.T("PS2 – 8 MB ohne ECC (OPL .vmc / MemCard PRO2 .mc2 / .bin)", "PS2 – 8 MB without ECC (OPL .vmc / MemCard PRO2 .mc2 / .bin)"),
-        NewCardType.Ps1Raw => L.T("PS1 – Rohformat 128 KB (.mcr / .mcd / .srm – ePSXe, DuckStation, RetroArch, PCSX2)", "PS1 – raw format 128 KB (.mcr / .mcd / .srm – ePSXe, DuckStation, RetroArch, PCSX2)"),
+        NewCardType.Ps2NoEcc_8 => L.T("PS2 – 8 MB ohne ECC (OPL .vmc / SD2PSX .mcd / MemCard PRO2 .mc2 / .bin)", "PS2 – 8 MB without ECC (OPL .vmc / SD2PSX .mcd / MemCard PRO2 .mc2 / .bin)"),
+        NewCardType.Ps1Raw => L.T("PS1 – Rohformat 128 KB (.mcr / .mcd / .srm – ePSXe, DuckStation, SD2PSX, RetroArch, PCSX2)", "PS1 – raw format 128 KB (.mcr / .mcd / .srm – ePSXe, DuckStation, SD2PSX, RetroArch, PCSX2)"),
         NewCardType.Ps1Ps3Vm1 => L.T("PS1 – PS3 virtuelle Karte (.VM1)", "PS1 – PS3 virtual card (.VM1)"),
         NewCardType.Ps1Gme => "PS1 – DexDrive (.gme)",
         NewCardType.Ps1Vgs => "PS1 – VGS / Bleem (.vgs / .mem)",
@@ -177,7 +177,6 @@ public static class CardIO
     };
 
     static byte[] WrapPs1(Ps1Container c) => new Ps1Card(Ps1Card.FormatRaw(), "neu", "neu").Build(c);
-
     /// <summary>
     /// Safe write: build in a temp file, verify by re-parsing, back up the old file, then atomically replace.
     /// The original file is never touched before the new one has been verified.
@@ -295,7 +294,7 @@ public static class CardIO
     static bool GuessEcc(string path, bool current) => Path.GetExtension(path).ToLowerInvariant() switch
     {
         ".ps2" or ".vm2" => true,
-        ".vmc" or ".mc2" => false,
+        ".vmc" or ".mc2" or ".mcd" => false,
         _ => current
     };
 

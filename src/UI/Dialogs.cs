@@ -573,12 +573,12 @@ public sealed class AboutDialog : DarkForm
         {
             Location = new Point(Dpi.S(20), Dpi.S(185)), Size = Dpi.S(new Size(580, 170)), ForeColor = Theme.Dim,
             Text = L.T(
-                "PS2: PCSX2 (.ps2, Datei & Ordner), LRPS2, PS3 (.VM2), OPL (.vmc), MemCard PRO2/SD2PSX (.mc2), .bin – 8–64 MB, mit/ohne ECC\n" +
+                "PS2: PCSX2 (.ps2, Datei & Ordner), LRPS2, PS3 (.VM2), OPL (.vmc), SD2PSX/sd2psXtd (.mcd), MemCard PRO2 (.mc2), .bin – 8–64 MB, mit/ohne ECC\n" +
                 "PS1: .mcr .mcd .mc .srm .gme .vgs .mem .VMP (PSP/Vita) .VM1 (PS3) .VMC (POPStarter) …\n" +
                 "Saves: PSU, MAX, CBS, SPS/XPS, PSV, ZIP, Ordner, MCS, PSX/MCB/MCX/PDA, RAW\n\n" +
                 "Dank an: mymc (Ross Ridge, Public Domain) und dart_mymc (BAD-AL), MemcardRex (Shendo, GPL-3), LZARI (Haruhiko Okumura).\n" +
                 "PlayStation ist eine Marke von Sony Interactive Entertainment. Dieses Projekt steht in keiner Verbindung zu Sony.",
-                "PS2: PCSX2 (.ps2, file & folder), LRPS2, PS3 (.VM2), OPL (.vmc), MemCard PRO2/SD2PSX (.mc2), .bin – 8–64 MB, with/without ECC\n" +
+                "PS2: PCSX2 (.ps2, file & folder), LRPS2, PS3 (.VM2), OPL (.vmc), SD2PSX/sd2psXtd (.mcd), MemCard PRO2 (.mc2), .bin – 8–64 MB, with/without ECC\n" +
                 "PS1: .mcr .mcd .mc .srm .gme .vgs .mem .VMP (PSP/Vita) .VM1 (PS3) .VMC (POPStarter) …\n" +
                 "Saves: PSU, MAX, CBS, SPS/XPS, PSV, ZIP, folders, MCS, PSX/MCB/MCX/PDA, RAW\n\n" +
                 "Thanks to: mymc (Ross Ridge, public domain) and dart_mymc (BAD-AL), MemcardRex (Shendo, GPL-3), LZARI (Haruhiko Okumura).\n" +
@@ -601,8 +601,9 @@ public sealed class TextReportDialog : DarkForm
         FormBorderStyle = FormBorderStyle.Sizable;
         var tb = new TextBox
         {
-            Multiline = true, ReadOnly = true, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Both, WordWrap = false,
-            BackColor = Theme.Row, ForeColor = Theme.Text, BorderStyle = BorderStyle.None, Font = new Font("Consolas", 9.5f), Text = text
+            Multiline = true, ReadOnly = true, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical, WordWrap = true,
+            BackColor = Theme.Row, ForeColor = Theme.Text, BorderStyle = BorderStyle.None, Font = new Font("Consolas", 9.5f),
+            Text = text.Replace("\r\n", "\n").Replace("\n", Environment.NewLine)
         };
         var host = new Panel { Dock = DockStyle.Fill, Padding = Dpi.S(new Padding(12)) };
         host.Controls.Add(tb);
@@ -610,5 +611,7 @@ public sealed class TextReportDialog : DarkForm
         Controls.Add(host);
         Controls.Add(ButtonRow(ok));
         AcceptButton = ok;
+        CancelButton = ok;
+        Shown += (_, _) => { tb.SelectionStart = 0; tb.SelectionLength = 0; ok.Focus(); };
     }
 }

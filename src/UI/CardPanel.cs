@@ -906,8 +906,8 @@ public sealed class CardPanel : Panel
     public bool SaveAs()
     {
         string filter = Card.Platform == Platform.PS2
-            ? "PCSX2 (*.ps2)|*.ps2|PS3 VM2 (*.VM2)|*.VM2|" + L.T("OPL VMC ohne ECC", "OPL VMC without ECC") + " (*.vmc)|*.vmc|MemCard PRO2 / SD2PSX (*.mc2)|*.mc2|" + L.T("Rohabbild", "Raw image") + " (*.bin)|*.bin"
-            : "PS1 Raw (*.mcr)|*.mcr|DuckStation (*.mcd)|*.mcd|PS3 VM1 (*.VM1)|*.VM1|DexDrive (*.gme)|*.gme|VGS (*.vgs)|*.vgs|RetroArch (*.srm)|*.srm|POPStarter (*.VMC)|*.VMC|PSP / PS Vita (*.VMP, " + L.T("signiert", "signed") + ")|*.VMP";
+            ? "PCSX2 (*.ps2)|*.ps2|PS3 VM2 (*.VM2)|*.VM2|" + L.T("OPL VMC ohne ECC", "OPL VMC without ECC") + " (*.vmc)|*.vmc|SD2PSX / sd2psXtd (*.mcd)|*.mcd|MemCard PRO2 (*.mc2)|*.mc2|" + L.T("Rohabbild", "Raw image") + " (*.bin)|*.bin"
+            : "PS1 Raw (*.mcr)|*.mcr|DuckStation / SD2PSX / sd2psXtd (*.mcd)|*.mcd|PS3 VM1 (*.VM1)|*.VM1|DexDrive (*.gme)|*.gme|VGS (*.vgs)|*.vgs|RetroArch (*.srm)|*.srm|POPStarter (*.VMC)|*.VMC|PSP / PS Vita (*.VMP, " + L.T("signiert", "signed") + ")|*.VMP";
         using var sfd = new SaveFileDialog
         {
             Title = L.T("Karte speichern unter / konvertieren", "Save card as / convert"), Filter = filter,

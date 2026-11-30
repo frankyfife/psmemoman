@@ -473,7 +473,7 @@ public sealed class MainForm : Form, ICardHost
                 leere Segmente werden nicht angezeigt. ✕ schließt eine Karte.
               • Öffnen: Karte(n) ins Fenster ziehen, Datei > Karte öffnen, oder Doppelklick auf
                 die Datei (wenn mit dem Programm verknüpft).
-              • Neue Karte: PS2 (PCSX2 .ps2 8–64 MB, PS3 .VM2, OPL .vmc / MemCard PRO2 .mc2)
+              • Neue Karte: PS2 (PCSX2 .ps2 8–64 MB, PS3 .VM2, OPL .vmc / SD2PSX .mcd / MemCard PRO2 .mc2)
                 oder PS1 (.mcr/.mcd/.srm, PS3 .VM1, DexDrive .gme, VGS .vgs).
               • „Speichern unter“ konvertiert Karten (z. B. PCSX2 .ps2 ⇄ PS3 .VM2 ⇄ OPL .vmc,
                 PS1 .mcr ⇄ .gme ⇄ .VM1).
@@ -505,7 +505,7 @@ public sealed class MainForm : Form, ICardHost
                 empty segments are not shown. ✕ closes a card.
               • Open: drag card(s) into the window, File > Open card, or double-click
                 the file (if associated with the program).
-              • New card: PS2 (PCSX2 .ps2 8–64 MB, PS3 .VM2, OPL .vmc / MemCard PRO2 .mc2)
+              •  New card: PS2 (PCSX2 .ps2 8–64 MB, PS3 .VM2, OPL .vmc / SD2PSX .mcd / MemCard PRO2 .mc2)
                 or PS1 (.mcr/.mcd/.srm, PS3 .VM1, DexDrive .gme, VGS .vgs).
               • "Save as" converts cards (e.g. PCSX2 .ps2 ⇄ PS3 .VM2 ⇄ OPL .vmc,
                 PS1 .mcr ⇄ .gme ⇄ .VM1).
