@@ -68,8 +68,15 @@ Formats are detected by content, not by file extension.
 
 ## Download
 
-**[Latest release](https://github.com/frankyfife/psmemoman/releases/latest)** – download `PSMemoMan-<version>-win-x64.zip`,
-unzip anywhere and run `MemcardManager.exe` (Windows 10/11 x64, no installation, .NET runtime included).
+**[Latest release](https://github.com/frankyfife/psmemoman/releases/latest)** – two variants, same program:
+
+| Download | Size | Needs |
+|---|---|---|
+| `PSMemoMan-<version>-win-x64.zip` | ≈ 43 MB | nothing – .NET runtime included, runs on any Windows 10/11 x64 PC |
+| `PSMemoMan-<version>-win-x64-requires-dotnet9.zip` | ≈ 0.2 MB | the free [.NET 9 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/9.0) |
+
+Unzip anywhere and run `MemcardManager.exe` – no installation. The program itself is only about 300 KB;
+the large variant is big because it carries the complete .NET runtime and WinForms.
 Windows SmartScreen may warn because the EXE is not code-signed – choose *More info → Run anyway*.
 
 ## Build

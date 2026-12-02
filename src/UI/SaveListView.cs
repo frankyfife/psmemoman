@@ -32,6 +32,7 @@ public sealed class SaveListView : Control
         BackColor = Theme.Row;
         ForeColor = Theme.Text;
         Controls.Add(_scroll);
+        Theme.DarkScrollbars(_scroll);
         _scroll.ValueChanged += (_, _) => Invalidate();
         IconCache.IconReady += OnIconReady;
     }
