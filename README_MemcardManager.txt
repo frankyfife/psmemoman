@@ -1,4 +1,4 @@
-PSMEMOMAN 1.1.1 – MEMORY CARD MANAGER PS1 / PS2   (github.com/frankyfife/psmemoman)
+PSMEMOMAN 1.1.2 – MEMORY CARD MANAGER PS1 / PS2   (github.com/frankyfife/psmemoman)
 ===============================
 
 Start: MemcardManager.exe (eine Datei, keine Installation, kein .NET nötig)
