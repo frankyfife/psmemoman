@@ -140,23 +140,39 @@ public static class IconRenderer
         return Math.Clamp(sec, 0.4, 20);
     }
 
+    /// <summary>Camera settings for rendering a PS2 icon.</summary>
+    public sealed class View
+    {
+        public double Yaw = -0.35, Pitch = 0.18;   // radians; default = slightly from the front left and above
+        public float Zoom = 1f;
+        /// <summary>Fit by bounding sphere (stays inside the frame from every angle) instead of bounding box.</summary>
+        public bool FitSphere;
+        public int Supersample = 3;
+    }
+
+    static readonly View DefaultView = new();
+
+    /// <summary>Renders a single frame with a free camera (used by the interactive 3D view).</summary>
+    public static int[] RenderPs2Frame(Ps2IconModel m, IconSys? sys, double phase, int size, View view) =>
+        RenderPs2(m, sys, phase, size, Bounds(m), view);
+
     public static IconAnimation BuildPs2(Ps2IconModel m, IconSys? sys, int size, int maxFrames = 48)
     {
         var anim = new IconAnimation { Size = size };
         var bounds = Bounds(m);
         if (m.Shapes <= 1)
         {
-            anim.Frames.Add(RenderPs2(m, sys, 0, size, bounds));
+            anim.Frames.Add(RenderPs2(m, sys, 0, size, bounds, DefaultView));
             return anim;
         }
         double cycle = CycleSeconds(m);
         int frames = (int)Math.Clamp(Math.Round(cycle * 20), m.Shapes * 2, maxFrames);
         anim.FrameSeconds = cycle / frames;
-        for (int f = 0; f < frames; f++) anim.Frames.Add(RenderPs2(m, sys, (double)f / frames * m.Shapes, size, bounds));
+        for (int f = 0; f < frames; f++) anim.Frames.Add(RenderPs2(m, sys, (double)f / frames * m.Shapes, size, bounds, DefaultView));
         return anim;
     }
 
-    record struct Box(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ);
+    record struct Box(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ, float Radius);
 
     static Box Bounds(Ps2IconModel m)
     {
@@ -169,13 +185,20 @@ public static class IconRenderer
                 y0 = Math.Min(y0, y); y1 = Math.Max(y1, y);
                 z0 = Math.Min(z0, z); z1 = Math.Max(z1, z);
             }
-        return new Box(x0, y0, z0, x1, y1, z1);
+        float cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2, r2 = 0;
+        foreach (var p in m.Pos)
+            for (int i = 0; i < m.VertexCount; i++)
+            {
+                float dx = p[i * 3] - cx, dy = p[i * 3 + 1] - cy, dz = p[i * 3 + 2] - cz;
+                r2 = Math.Max(r2, dx * dx + dy * dy + dz * dz);
+            }
+        return new Box(x0, y0, z0, x1, y1, z1, MathF.Sqrt(r2));
     }
 
     /// <summary>Renders one frame; phase in [0, shapes) blends shape floor(phase) with the next one.</summary>
-    static int[] RenderPs2(Ps2IconModel m, IconSys? sys, double phase, int size, Box bx)
+    static int[] RenderPs2(Ps2IconModel m, IconSys? sys, double phase, int size, Box bx, View view)
     {
-        const int ss = 3; // supersampling
+        int ss = Math.Clamp(view.Supersample, 1, 4); // supersampling
         int w = size * ss;
         var color = new int[w * w];
         var depth = new float[w * w];
@@ -188,7 +211,7 @@ public static class IconRenderer
 
         float cx = (bx.MinX + bx.MaxX) / 2, cy = (bx.MinY + bx.MaxY) / 2, cz = (bx.MinZ + bx.MaxZ) / 2;
         // rotate slightly so the 3D form is visible (like the PS2 browser)
-        double yaw = -0.35, pitch = 0.18;
+        double yaw = view.Yaw, pitch = view.Pitch;
         float cyw = (float)Math.Cos(yaw), syw = (float)Math.Sin(yaw), cp = (float)Math.Cos(pitch), sp = (float)Math.Sin(pitch);
 
         int vc = m.VertexCount;
@@ -212,9 +235,9 @@ public static class IconRenderer
             rx[i] = x2; ry[i] = y3; sz[i] = z3;
         }
         // fit using all shapes' bounding sphere so the icon does not "pump" while animating
-        float ext = Math.Max(bx.MaxX - bx.MinX, Math.Max(bx.MaxY - bx.MinY, bx.MaxZ - bx.MinZ));
+        float ext = view.FitSphere ? 2 * bx.Radius : Math.Max(bx.MaxX - bx.MinX, Math.Max(bx.MaxY - bx.MinY, bx.MaxZ - bx.MinZ));
         if (ext <= 0) ext = 1;
-        float scale = w * 0.80f / ext;
+        float scale = w * (view.FitSphere ? 0.92f : 0.80f) / ext * Math.Clamp(view.Zoom, 0.2f, 5f);
         for (int i = 0; i < vc; i++)
         {
             sx[i] = w / 2f + rx[i] * scale;
@@ -383,14 +406,20 @@ public static class IconRenderer
     public static IconAnimation? Build(SaveGame g, int size)
     {
         if (g.Ps1 != null) return BuildPs1(g.Ps1, size);
-        var s = g.Ps2!;
-        var sys = s.IconSys;
-        if (sys == null) return null;
+        var loaded = LoadPs2Model(g);
+        return loaded == null ? null : BuildPs2(loaded.Value.Model, loaded.Value.Sys, size);
+    }
+
+    /// <summary>The 3D icon model of a PS2 save (normal icon, falling back to copy/delete icon), or null.</summary>
+    public static (Ps2IconModel Model, IconSys Sys)? LoadPs2Model(SaveGame g)
+    {
+        var s = g.Ps2;
+        var sys = s?.IconSys;
+        if (s == null || sys == null) return null;
         var f = s.Find(sys.IconNormal) ?? s.Find(sys.IconCopy) ?? s.Find(sys.IconDelete)
                 ?? s.Files.FirstOrDefault(x => x.Name.EndsWith(".ico", StringComparison.OrdinalIgnoreCase) || x.Name.EndsWith(".icn", StringComparison.OrdinalIgnoreCase));
         if (f == null) return null;
         var m = Ps2IconModel.Parse(f.Data);
-        if (m == null) return null;
-        return BuildPs2(m, sys, size);
+        return m == null ? null : (m, sys);
     }
 }

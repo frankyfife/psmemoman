@@ -192,6 +192,28 @@ public sealed class PropertiesDialog : DarkForm
         _timer.Tick += (_, _) => _pic.Invalidate();
         if (_icon?.Animated == true) _timer.Start();
 
+        // PS2 saves with a 3D icon: live, rotatable view instead of the pre-rendered frames
+        Control iconBlock = _pic;
+        var model = IconRenderer.LoadPs2Model(entry.Save);
+        if (model != null)
+        {
+            int vs = Dpi.S(200);
+            var view = new Ps2IconView(model.Value.Model, model.Value.Sys) { Size = new Size(vs, vs), Location = Point.Empty };
+            var spin = new CheckBox { Text = L.T("Automatisch drehen", "Spin automatically"), Checked = true, AutoSize = true, Location = new Point(0, vs + Dpi.S(6)) };
+            spin.CheckedChanged += (_, _) => view.AutoSpin = spin.Checked;
+            var hint = new Label
+            {
+                Text = L.T("Ziehen = drehen · Mausrad = Zoom · Doppelklick = Ansicht zurücksetzen", "Drag = rotate · wheel = zoom · double-click = reset view"),
+                AutoSize = false, Font = Theme.Small, ForeColor = Theme.Dim,
+                Location = new Point(0, spin.Top + spin.PreferredSize.Height + Dpi.S(2)), Size = new Size(vs, Theme.Small.Height * 2 + Dpi.S(4))
+            };
+            var holder = new Panel { Size = new Size(vs, hint.Bottom) };
+            holder.Controls.AddRange(new Control[] { view, spin, hint });
+            iconBlock = holder;
+            _timer.Stop();
+            ClientSize = Dpi.S(new Size(700, 500));
+        }
+
         var s = entry.Save;
         var lines = new List<(string, string)>
         {
@@ -214,7 +236,7 @@ public sealed class PropertiesDialog : DarkForm
         lines.Add((L.T("Karte", "Card"), card.DisplayName));
 
         int keyW = lines.Max(l => TextRenderer.MeasureText(l.Item1 + ":", Theme.Normal).Width) + Dpi.S(14);
-        int infoX = Dpi.S(14) + _pic.Width + Dpi.S(18);
+        int infoX = Dpi.S(14) + iconBlock.Width + Dpi.S(18);
         int valW = ClientSize.Width - infoX - keyW - Dpi.S(20);
         var info = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = Dpi.S(new Padding(0, 2, 0, 2)) };
         info.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, keyW));
@@ -225,10 +247,10 @@ public sealed class PropertiesDialog : DarkForm
             info.Controls.Add(new Label { Text = v, AutoSize = true, MaximumSize = new Size(valW, 0), Margin = Dpi.S(new Padding(0, 2, 0, 2)), UseMnemonic = false });
         }
         info.Location = new Point(infoX, Dpi.S(12));
-        int topH = Math.Max(_pic.Height + Dpi.S(28), info.PreferredSize.Height + Dpi.S(24));
+        int topH = Math.Max(iconBlock.Height + Dpi.S(28), info.PreferredSize.Height + Dpi.S(24));
         var top = new Panel { Dock = DockStyle.Top, Height = topH };
-        _pic.Location = new Point(Dpi.S(14), Dpi.S(14));
-        top.Controls.Add(_pic);
+        iconBlock.Location = new Point(Dpi.S(14), Dpi.S(14));
+        top.Controls.Add(iconBlock);
         top.Controls.Add(info);
         ClientSize = new Size(ClientSize.Width, topH + Dpi.S(260) + Dpi.S(48));
 
@@ -269,6 +291,14 @@ public sealed class PropertiesDialog : DarkForm
         files.Columns.Add(heads[1], widths[1], HorizontalAlignment.Right);
         files.Columns.Add(heads[2], widths[2]);
         foreach (var r in rows) files.Items.Add(new ListViewItem(r));
+        // last column fills the rest, so no unthemed (white) header area remains on the right
+        void FillLastColumn()
+        {
+            int rest = files.ClientSize.Width - files.Columns[0].Width - files.Columns[1].Width;
+            files.Columns[2].Width = Math.Max(widths[2], rest);
+        }
+        files.Resize += (_, _) => FillLastColumn();
+        files.HandleCreated += (_, _) => FillLastColumn();
         var filesHost = new Panel { Dock = DockStyle.Fill, Padding = Dpi.S(new Padding(14, 0, 14, 10)) };
         filesHost.Controls.Add(files);
 

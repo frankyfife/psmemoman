@@ -483,7 +483,7 @@ public sealed class MainForm : Form, ICardHost
             }),
             ("Savegames", new[]
             {
-                "Doppelklick oder Enter zeigt die Eigenschaften mit großem, animiertem Icon und Dateiliste.",
+                "Doppelklick oder Enter zeigt die Eigenschaften mit großem, animiertem Icon und Dateiliste. PS2-Icons sind echte 3D-Modelle: mit der Maus drehen, Mausrad = Zoom.",
                 "Rechtsklick: Exportieren, Kopieren/Verschieben nach, Umbenennen / Region ändern, Löschen.",
                 "PS1-Saves passen nur auf PS1-Karten, PS2-Saves nur auf PS2-Karten.",
                 "Ein Spiel findet nur Saves mit seinem eigenen Produktcode (z. B. BESLES-… = PAL, BASLUS-… = USA). Andere Regionen gehen manchmal nach dem Umbenennen – ohne Gewähr.",
@@ -535,7 +535,7 @@ public sealed class MainForm : Form, ICardHost
             }),
             ("Saves", new[]
             {
-                "Double-click or Enter shows the properties with a large animated icon and the file list.",
+                "Double-click or Enter shows the properties with a large animated icon and the file list. PS2 icons are real 3D models: drag to rotate, wheel to zoom.",
                 "Right-click: export, copy/move to, rename / change region, delete.",
                 "PS1 saves only fit on PS1 cards, PS2 saves only on PS2 cards.",
                 "A game only finds saves with its own product code (e.g. BESLES-… = PAL, BASLUS-… = USA). Other regions sometimes work after renaming – no guarantee.",

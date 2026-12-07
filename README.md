@@ -10,7 +10,8 @@ User interface in **English and German**.
 ## Features
 
 - **Up to 4 cards at once** – a panel only appears for each loaded card; panels can be closed individually.
-- **Animated icons** – PS2 3D icons (morph animation, texture, lighting) rendered by a built-in software rasterizer,
+- **Animated icons** – PS2 3D icons (morph animation, texture, lighting) rendered by a built-in software rasterizer
+  (in the properties dialog as a live 3D view you can rotate and zoom),
   PS1 icons (1–3 frames).
 - **All regions** – PAL, NTSC-U, NTSC-J, Korea, Asia; Shift-JIS titles are decoded correctly.
 - **Drag & drop** – card ↔ card (copy, hold <kbd>Shift</kbd> to move), Explorer → card (import),
