@@ -28,7 +28,7 @@ public sealed class SaveFileEditor
     public CardEntry? Entry => _panel.Card.Find(SaveName);
     public SaveGame? Current => Entry?.Save;
     public string CardName => _panel.Card.DisplayName;
-    AppSettings Settings => _panel.Host.Settings;
+    public AppSettings Settings => _panel.Host.Settings;
 
     public byte[]? GetFile(string file) => Current?.GetFileData(file);
 

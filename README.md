@@ -21,7 +21,7 @@ User interface in **English and German**.
 - **Rename / change region** of a save (product code, files named like the save directory are renamed too).
 - **Edit files inside a save** – built-in hex editor (overwrite, undo, go to, search hex/text, value inspector to read and
   write numbers at the cursor) with **comparison** against the same file on another card or in a backup (differences
-  highlighted, jump between them, hand-off to WinMerge); "Open with …" any program (e.g. HxD) – saving there offers to
+  highlighted in a selectable colour, jump between them, hand-off to WinMerge); "Open with …" any program (e.g. HxD) – saving there offers to
   apply the change; export / replace single files. Everything stays in memory until the card is saved (with backup).
 - **Signed formats** – PSP/Vita `.VMP` cards and PS3 `.PSV` saves are signed correctly when written
   (verified against genuine, Sony-signed VMP files).

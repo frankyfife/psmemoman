@@ -65,6 +65,23 @@ public sealed class HexView : Control
 
     public byte[]? CompareData => _compare;
 
+    /// <summary>Default marker for bytes that differ from the comparison: bright orange, clearly visible on dark rows.</summary>
+    public static readonly Color DefaultDiffColor = Color.FromArgb(255, 150, 40);
+    Color _diffColor = DefaultDiffColor, _diffText = Color.Black;
+
+    /// <summary>Opaque fill for differing bytes; the text on it switches to black or white for contrast.</summary>
+    public Color DiffColor
+    {
+        get => _diffColor;
+        set
+        {
+            _diffColor = Color.FromArgb(255, value);
+            double lum = (0.299 * value.R + 0.587 * value.G + 0.114 * value.B) / 255.0;
+            _diffText = lum > 0.55 ? Color.Black : Color.White;
+            Invalidate();
+        }
+    }
+
     public int Rows => Math.Max(1, Bin.DivUp(_data.Length, BytesPerRow));
     int VisibleRows => Math.Max(1, ClientSize.Height / _lh);
 
@@ -136,7 +153,7 @@ public sealed class HexView : Control
         using var curBrush = new SolidBrush(Focused ? Theme.SelectedFocus : Theme.Selected);
         using var curPen = new Pen(Theme.Accent);
         using var hlBrush = new SolidBrush(Color.FromArgb(90, 76, 141, 255));
-        using var diffBrush = new SolidBrush(Color.FromArgb(70, 225, 85, 85));
+        using var diffBrush = new SolidBrush(_diffColor);
         int rows = Math.Min(VisibleRows + 1, Rows - _top);
         for (int r = 0; r < rows; r++)
         {
@@ -164,10 +181,21 @@ public sealed class HexView : Control
                     if (_asciiPane) { g.FillRectangle(curBrush, ascRect); g.DrawRectangle(curPen, hexRect); }
                     else { g.FillRectangle(curBrush, hexRect); g.DrawRectangle(curPen, ascRect); }
                 }
-                Color col = v != _original[off] ? Theme.Warn : v == 0 ? Theme.Dim : Theme.Text;
-                TextRenderer.DrawText(g, v.ToString("X2"), _font, new Point(HexX(c), y), col, flags);
+                bool changed = v != _original[off];
+                Color col = changed ? Theme.Warn : v == 0 ? Theme.Dim : Theme.Text;
+                // on the (opaque) difference marker the text uses black or white, whichever reads better
+                bool onDiff = diff && off != _cursor;
+                Color hexCol = onDiff ? _diffText : col;
+                TextRenderer.DrawText(g, v.ToString("X2"), _font, new Point(HexX(c), y), hexCol, flags);
+                if (onDiff && changed)
+                {
+                    using var u = new Pen(_diffText, Math.Max(1, Dpi.S(1)));
+                    g.DrawLine(u, HexX(c), y + _lh - Dpi.S(5), HexX(c) + _cw * 2, y + _lh - Dpi.S(5)); // own edit inside a difference
+                }
                 char ch = v >= 0x20 && v < 0x7F ? (char)v : '·';
-                TextRenderer.DrawText(g, ch.ToString(), _font, new Point(AsciiX(c), y), v >= 0x20 && v < 0x7F ? col : Theme.Dim, flags);
+                bool ascOnDiff = diff && !(off == _cursor && _asciiPane);
+                TextRenderer.DrawText(g, ch.ToString(), _font, new Point(AsciiX(c), y),
+                    ascOnDiff ? _diffText : v >= 0x20 && v < 0x7F ? col : Theme.Dim, flags);
             }
             // nibble marker under the hex cell being typed into
             if (!_asciiPane && _cursor / BytesPerRow == row && Focused)

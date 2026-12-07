@@ -1,4 +1,4 @@
-PSMEMOMAN 1.1.3 – MEMORY CARD MANAGER PS1 / PS2   (github.com/frankyfife/psmemoman)
+PSMEMOMAN 1.2.0 – MEMORY CARD MANAGER PS1 / PS2   (github.com/frankyfife/psmemoman)
 ===============================
 
 Start: MemcardManager.exe (eine Datei, keine Installation, kein .NET nötig)
@@ -36,6 +36,20 @@ PRÜFEN, REPARIEREN, WIEDERHERSTELLEN
     die normal abgelehnt werden, können trotzdem übernommen werden – lesbare Teile bleiben erhalten, fehlende werden
     mit Nullen aufgefüllt. Solche Saves sind rot als "Rettungsimport (ohne Gewähr)" markiert. Ob das Spiel sie lädt, ist ungewiss.
     Aufruf: automatisch beim Import angeboten oder über "⋯" > "Rettungsimport".
+
+3D-ANSICHT
+  • Eigenschaften eines PS2-Saves zeigen das Symbol als echtes 3D-Modell: Maus ziehen = drehen, Mausrad = Zoom,
+    Doppelklick = Ansicht zurücksetzen.
+
+DATEIEN IM SAVE BEARBEITEN (Eigenschaften > Dateiliste)
+  • Hex-Editor (Doppelklick auf eine Datei): Überschreiben, Rückgängig, Gehe zu, Suchen (Hex/Text, F3),
+    Werte-Inspektor (Int/UInt/Float, beschreibbar). "Übernehmen" (Strg+S) schreibt sicher auf die Karte (mit Backup).
+  • Vergleichen: mit einer Datei vom Datenträger, dem gleichen Save auf einer anderen geladenen Karte oder einem
+    Backup. Unterschiede werden farbig markiert (▲/▼ springt). Markierungsfarbe über "Farbe" wählbar.
+    Optional Vergleich im externen Programm (WinMerge, Beyond Compare, Meld).
+  • "Öffnen mit …": Datei in einem externen Programm (z. B. Hex-Editor) öffnen; Änderungen werden nach dem
+    Speichern erkannt und auf Wunsch übernommen.
+  • "Datei exportieren" / "Datei ersetzen": einzelne Dateien aus dem Save holen bzw. austauschen.
 
 SPRACHE / LANGUAGE
   Optionen > Sprache / Language: Deutsch oder English (Standard: Windows-Sprache).

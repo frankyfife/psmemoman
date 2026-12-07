@@ -69,7 +69,7 @@ public sealed class HexEditorForm : DarkForm
             new ToolStripSeparator(),
             new ToolStripLabel(L.T("Suchen:", "Find:")), _find, _findMode, new ToolStripButton(L.T("Weiter", "Next"), null, (_, _) => FindNext()) { ToolTipText = "F3" },
             new ToolStripSeparator(), _undo,
-            new ToolStripSeparator(), _compareBtn, _prevDiff, _nextDiff, _diffLabel
+            new ToolStripSeparator(), _compareBtn, _prevDiff, _nextDiff, BuildColorButton(), _diffLabel
         });
 
         // ---- value inspector
@@ -135,6 +135,66 @@ public sealed class HexEditorForm : DarkForm
         FormClosing += OnClosingAsk;
         FormClosed += (_, _) => _monoFont.Dispose();
         Shown += (_, _) => _hex.Focus();
+    }
+
+    // ------------------------------------------------------------------ difference colour
+
+    readonly List<Image> _swatches = new();
+
+    Image Swatch(Color c)
+    {
+        var bmp = new Bitmap(Dpi.S(16), Dpi.S(16));
+        using (var g = Graphics.FromImage(bmp))
+        {
+            g.Clear(c);
+            using var p = new Pen(Theme.Border);
+            g.DrawRectangle(p, 0, 0, bmp.Width - 1, bmp.Height - 1);
+        }
+        _swatches.Add(bmp);
+        return bmp;
+    }
+
+    /// <summary>Toolbar menu to choose the marker colour for differences; the choice is saved in the settings.</summary>
+    ToolStripDropDownButton BuildColorButton()
+    {
+        var saved = _ed.Settings.HexDiffColor;
+        _hex.DiffColor = saved != 0 ? Color.FromArgb(saved) : HexView.DefaultDiffColor;
+        var btn = new ToolStripDropDownButton(L.T("Farbe", "Colour"), Swatch(_hex.DiffColor))
+        {
+            ToolTipText = L.T("Farbe für Unterschiede beim Vergleich", "Colour for differences when comparing")
+        };
+        void Use(Color c, bool isDefault)
+        {
+            _hex.DiffColor = c;
+            _ed.Settings.HexDiffColor = isDefault ? 0 : c.ToArgb();
+            _ed.Settings.Save();
+            btn.Image = Swatch(c);
+        }
+        var presets = new (string De, string En, Color C)[]
+        {
+            ("Orange (Standard)", "Orange (default)", HexView.DefaultDiffColor),
+            ("Rot", "Red", Color.FromArgb(230, 60, 60)),
+            ("Gelb", "Yellow", Color.FromArgb(250, 220, 40)),
+            ("Grün", "Green", Color.FromArgb(60, 200, 90)),
+            ("Cyan", "Cyan", Color.FromArgb(40, 200, 230)),
+            ("Magenta", "Magenta", Color.FromArgb(230, 70, 220)),
+            ("Weiß", "White", Color.White),
+        };
+        foreach (var (de, en, c) in presets)
+        {
+            var col = c;
+            bool def = col == HexView.DefaultDiffColor;
+            btn.DropDownItems.Add(new ToolStripMenuItem(L.T(de, en), Swatch(col), (_, _) => Use(col, def)));
+        }
+        btn.DropDownItems.Add(new ToolStripSeparator());
+        btn.DropDownItems.Add(new ToolStripMenuItem(L.T("Eigene Farbe …", "Custom colour …"), null, (_, _) =>
+        {
+            using var cd = new ColorDialog { Color = _hex.DiffColor, FullOpen = true };
+            if (cd.ShowDialog(this) == DialogResult.OK) Use(cd.Color, false);
+        }));
+        Theme.StyleMenu(btn.DropDown);
+        FormClosed += (_, _) => { foreach (var s in _swatches) s.Dispose(); };
+        return btn;
     }
 
     // ------------------------------------------------------------------ state / inspector

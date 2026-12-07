@@ -9,7 +9,7 @@
     <RootNamespace>MemcardManager</RootNamespace>
     <ApplicationIcon>..\assets\memcard.ico</ApplicationIcon>
     <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
-    <Version>1.1.3</Version>
+    <Version>1.2.0</Version>
     <Product>PSMemoMan</Product>
     <Authors>frankyfife</Authors>
     <Copyright>frankyfife, GPL-3.0</Copyright>

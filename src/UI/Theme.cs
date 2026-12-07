@@ -155,6 +155,8 @@ public sealed class AppSettings
     public string Language { get; set; } = "";
     public string ExternalEditor { get; set; } = "";
     public string CompareTool { get; set; } = "";
+    /// <summary>ARGB of the hex editor difference marker (0 = default).</summary>
+    public int HexDiffColor { get; set; }
     public string LastExportDir { get; set; } = "";
     public string LastImportDir { get; set; } = "";
     public string LastCardDir { get; set; } = "";
