@@ -40,8 +40,8 @@ User interface in **English and German**.
 |---|---|:-:|:-:|
 | PS2 | PCSX2 / LRPS2 `.ps2` (8–64 MB, with ECC) | ✔ | ✔ |
 | PS2 | PCSX2 folder memory cards (`_pcsx2_superblock`) | ✔ | ✔ |
-| PS2 | PS3 `.VM2`, OPL `.vmc`, MemCard PRO2 / SD2PSX `.mc2`, raw `.bin` (with/without ECC) | ✔ | ✔ |
-| PS1 | raw `.mcr` `.mcd` `.mc` `.srm` (ePSXe, DuckStation, Beetle PSX, SwanStation, PCSX2 …) | ✔ | ✔ |
+| PS2 | PS3 `.VM2`, OPL `.vmc`, SD2PSX / sd2psXtd `.mcd`, MemCard PRO2 `.mc2`, raw `.bin` (with/without ECC) | ✔ | ✔ |
+| PS1 | raw `.mcr` `.mcd` `.mc` `.srm` (ePSXe, DuckStation, Beetle PSX, SwanStation, SD2PSX / sd2psXtd, PCSX2 …) | ✔ | ✔ |
 | PS1 | PS3 `.VM1`, DexDrive `.gme`, VGS/Bleem `.vgs`/`.mem`, POPStarter `.VMC` | ✔ | ✔ |
 | PS1 | PSP / PS Vita `.VMP` (signed) | ✔ | ✔ |
 

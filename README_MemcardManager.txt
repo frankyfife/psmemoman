@@ -1,4 +1,4 @@
-PSMEMOMAN 1.1.2 – MEMORY CARD MANAGER PS1 / PS2   (github.com/frankyfife/psmemoman)
+PSMEMOMAN 1.1.3 – MEMORY CARD MANAGER PS1 / PS2   (github.com/frankyfife/psmemoman)
 ===============================
 
 Start: MemcardManager.exe (eine Datei, keine Installation, kein .NET nötig)
@@ -7,8 +7,8 @@ KARTEN (bis zu 4 gleichzeitig, jede in einem eigenen Segment)
   PS2  PCSX2 .ps2 (8/16/32/64 MB, mit ECC)        – lesen, schreiben, neu anlegen
        PCSX2-Ordner-Karten (_pcsx2_superblock)    – lesen, schreiben
        PS3 virtuelle Karte .VM2                    – lesen, schreiben, neu anlegen
-       OPL .vmc / MemCard PRO2, SD2PSX .mc2 / .bin (ohne ECC) – lesen, schreiben, neu anlegen
-  PS1  .mcr .mcd .mc .srm .ps .ddf .mci .psm (Rohformat, ePSXe/DuckStation/RetroArch/PCSX2)
+       OPL .vmc / SD2PSX, sd2psXtd .mcd / MemCard PRO2 .mc2 / .bin (ohne ECC) – lesen, schreiben, neu anlegen
+  PS1  .mcr .mcd .mc .srm .ps .ddf .mci .psm (Rohformat, ePSXe/DuckStation/RetroArch/SD2PSX/PCSX2)
        PS3 virtuelle Karte .VM1, DexDrive .gme, VGS/Bleem .vgs/.mem, POPStarter .VMC
                                                    – lesen, schreiben, neu anlegen
        PSP/Vita .VMP (SCEVMC0.VMP)                 – lesen, schreiben, neu anlegen (Signatur wird neu berechnet)
