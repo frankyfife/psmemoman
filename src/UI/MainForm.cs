@@ -486,6 +486,7 @@ public sealed class MainForm : Form, ICardHost
                 "Doppelklick oder Enter zeigt die Eigenschaften mit großem, animiertem Icon und Dateiliste. PS2-Icons sind echte 3D-Modelle: mit der Maus drehen, Mausrad = Zoom.",
                 "Rechtsklick: Exportieren, Kopieren/Verschieben nach, Umbenennen / Region ändern, Löschen.",
                 "PS1-Saves passen nur auf PS1-Karten, PS2-Saves nur auf PS2-Karten.",
+                "Eigenschaften → Dateien des Saves: eingebauter Hex-Editor (Gehe zu, Suchen, Werte am Cursor, Vergleich mit anderer Karte oder Backup), „Öffnen mit …“ beliebigem Programm (z. B. HxD – nach dem Speichern dort wird die Übernahme angeboten), Datei exportieren / ersetzen.",
                 "Ein Spiel findet nur Saves mit seinem eigenen Produktcode (z. B. BESLES-… = PAL, BASLUS-… = USA). Andere Regionen gehen manchmal nach dem Umbenennen – ohne Gewähr.",
             }),
             ("Prüfen, Reparieren, Retten", new[]
@@ -538,6 +539,7 @@ public sealed class MainForm : Form, ICardHost
                 "Double-click or Enter shows the properties with a large animated icon and the file list. PS2 icons are real 3D models: drag to rotate, wheel to zoom.",
                 "Right-click: export, copy/move to, rename / change region, delete.",
                 "PS1 saves only fit on PS1 cards, PS2 saves only on PS2 cards.",
+                "Properties → files of the save: built-in hex editor (go to, search, values at the cursor, compare with another card or a backup), \"Open with …\" any program (e.g. HxD – changes are offered for applying after saving there), export / replace a file.",
                 "A game only finds saves with its own product code (e.g. BESLES-… = PAL, BASLUS-… = USA). Other regions sometimes work after renaming – no guarantee.",
             }),
             ("Check, repair, rescue", new[]
@@ -600,10 +602,15 @@ public sealed class MainForm : Form, ICardHost
     {
         try
         {
-            string dir = Path.Combine(Path.GetTempPath(), "MemcardManager", "drag");
-            if (!Directory.Exists(dir)) return;
-            foreach (var d in Directory.GetDirectories(dir))
-                if (Directory.GetCreationTimeUtc(d) < DateTime.UtcNow.AddHours(-12)) Directory.Delete(d, true);
+            // temp files from drag & drop, "open with" and external comparison
+            foreach (var sub in new[] { "drag", "edit" })
+            {
+                string dir = Path.Combine(Path.GetTempPath(), "MemcardManager", sub);
+                if (!Directory.Exists(dir)) continue;
+                foreach (var d in Directory.GetDirectories(dir))
+                    if (Directory.GetCreationTimeUtc(d) < DateTime.UtcNow.AddHours(-12))
+                        try { Directory.Delete(d, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
         }
         catch { }
     }

@@ -174,7 +174,7 @@ public sealed class PropertiesDialog : DarkForm
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 40 };
     readonly Stopwatch _sw = Stopwatch.StartNew();
 
-    public PropertiesDialog(CardEntry entry, MemoryCard card)
+    public PropertiesDialog(CardEntry entry, MemoryCard card, SaveFileEditor? editor = null)
     {
         Text = L.T("Eigenschaften – ", "Properties – ") + entry.Name;
         ClientSize = Dpi.S(new Size(640, 470));
@@ -277,12 +277,17 @@ public sealed class PropertiesDialog : DarkForm
             var r = e.Bounds; r.Inflate(-Dpi.S(6), 0);
             TextRenderer.DrawText(e.Graphics, e.SubItem?.Text, Theme.Normal, r, Theme.Text, flags);
         };
-        var rows = new List<string[]>();
-        if (s.Ps2 != null)
-            foreach (var f in s.Ps2.Files)
-                rows.Add(new[] { f.Name, f.Data.Length.ToString("#,0") + " B", f.Modified.ToLocal()?.ToString(Theme.DateFormat, System.Globalization.CultureInfo.InvariantCulture) ?? "" });
-        else
-            rows.Add(new[] { s.Ps1!.FileName, s.Ps1.Data.Length.ToString("#,0") + " B", "" });
+        static List<string[]> BuildRows(SaveGame sg)
+        {
+            var list = new List<string[]>();
+            if (sg.Ps2 != null)
+                foreach (var f in sg.Ps2.Files)
+                    list.Add(new[] { f.Name, f.Data.Length.ToString("#,0") + " B", f.Modified.ToLocal()?.ToString(Theme.DateFormat, System.Globalization.CultureInfo.InvariantCulture) ?? "" });
+            else
+                list.Add(new[] { sg.Ps1!.FileName, sg.Ps1.Data.Length.ToString("#,0") + " B", "" });
+            return list;
+        }
+        var rows = BuildRows(s);
         string[] heads = { L.T("Datei", "File"), L.T("Größe", "Size"), L.T("Geändert", "Modified") };
         int[] widths = new int[3];
         for (int c = 0; c < 3; c++)
@@ -302,8 +307,73 @@ public sealed class PropertiesDialog : DarkForm
         var filesHost = new Panel { Dock = DockStyle.Fill, Padding = Dpi.S(new Padding(14, 0, 14, 10)) };
         filesHost.Controls.Add(files);
 
+        // ---- file actions (hex editor, open with, export, replace)
+        Control? fileBar = null;
+        if (editor != null)
+        {
+            string? Selected() => files.SelectedItems.Count == 1 ? files.SelectedItems[0].Text : files.Items.Count == 1 ? files.Items[0].Text : null;
+            void Hex() { if (Selected() is { } f) { using var dlg = new HexEditorForm(editor, f); dlg.ShowDialog(this); } }
+            void OpenWith(bool choose) { if (Selected() is { } f) editor.OpenWith(f, this, choose); }
+            void Export() { if (Selected() is { } f) editor.ExportFile(f, this); }
+            void ReplaceFile() { if (Selected() is { } f) editor.ReplaceFromDisk(f, this); }
+
+            var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, Padding = Dpi.S(new Padding(14, 0, 14, 6)), WrapContents = true };
+            var bHex = MakeButton(L.T("Hex-Editor", "Hex editor"));
+            var bOpen = MakeButton(L.T("Öffnen mit …", "Open with …"));
+            var bExport = MakeButton(L.T("Datei exportieren …", "Export file …"));
+            var bReplace = MakeButton(L.T("Datei ersetzen …", "Replace file …"));
+            foreach (var b in new[] { bHex, bOpen, bExport, bReplace }) b.Margin = Dpi.S(new Padding(0, 0, 6, 0));
+            bHex.Click += (_, _) => Hex();
+            bExport.Click += (_, _) => Export();
+            bReplace.Click += (_, _) => ReplaceFile();
+            bReplace.Enabled = editor.CanEdit;
+            var tip = new ToolTip();
+            void UpdateOpenTip() => tip.SetToolTip(bOpen, editor.ExternalEditorName is { } n
+                ? L.T($"Öffnet die Datei in {n}. Nach dem Speichern dort wird die Übernahme angeboten. Umschalt+Klick = anderes Programm wählen.",
+                      $"Opens the file in {n}. After saving there you are asked to apply the change. Shift+click = choose another program.")
+                : L.T("Programm wählen (z. B. HxD) und die Datei darin öffnen.", "Choose a program (e.g. HxD) and open the file in it."));
+            UpdateOpenTip();
+            // Shift+click = choose another program
+            bOpen.Click += (_, _) => { OpenWith(ModifierKeys.HasFlag(Keys.Shift)); UpdateOpenTip(); };
+            bar.Controls.AddRange(new Control[] { bHex, bOpen, bExport, bReplace });
+
+            var ctx = new ContextMenuStrip();
+            Theme.StyleMenu(ctx);
+            ctx.Items.Add(L.T("Im Hex-Editor öffnen", "Open in hex editor"), null, (_, _) => Hex());
+            ctx.Items.Add(L.T("Öffnen mit …", "Open with …"), null, (_, _) => OpenWith(false));
+            ctx.Items.Add(L.T("Öffnen mit anderem Programm …", "Open with another program …"), null, (_, _) => { OpenWith(true); UpdateOpenTip(); });
+            ctx.Items.Add(new ToolStripSeparator());
+            ctx.Items.Add(L.T("Datei exportieren …", "Export file …"), null, (_, _) => Export());
+            ctx.Items.Add(L.T("Datei ersetzen …", "Replace file …"), null, (_, _) => ReplaceFile()).Enabled = editor.CanEdit;
+            files.ContextMenuStrip = ctx;
+            files.DoubleClick += (_, _) => Hex();
+            void SelChanged() { bool one = Selected() != null; bHex.Enabled = bOpen.Enabled = bExport.Enabled = one; bReplace.Enabled = one && editor.CanEdit; }
+            files.SelectedIndexChanged += (_, _) => SelChanged();
+            if (files.Items.Count > 0) files.Items[0].Selected = true; // buttons usable right away
+            SelChanged();
+
+            // refresh the list after a change (hex editor, external program, replace)
+            void Refresh()
+            {
+                var cur = editor.Current;
+                if (cur == null || IsDisposed) return;
+                string? sel = Selected();
+                files.BeginUpdate();
+                files.Items.Clear();
+                foreach (var r in BuildRows(cur)) files.Items.Add(new ListViewItem(r));
+                foreach (ListViewItem it in files.Items) if (it.Text == sel) it.Selected = true;
+                files.EndUpdate();
+                SelChanged();
+            }
+            editor.Changed += Refresh;
+            FormClosed += (_, _) => { editor.Changed -= Refresh; tip.Dispose(); ctx.Dispose(); };
+            fileBar = bar;
+        }
+
         var close = MakeButton(L.T("Schließen", "Close"), DialogResult.OK);
         Controls.Add(filesHost);
+        // docked after the fill area is added, so it sits below the list instead of over it
+        if (fileBar != null) Controls.Add(fileBar);
         Controls.Add(top);
         Controls.Add(ButtonRow(close));
         AcceptButton = close;

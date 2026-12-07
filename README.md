@@ -19,6 +19,10 @@ User interface in **English and German**.
 - **Create new cards** for PS1 and PS2 in all formats listed below; **Save as** converts between formats
   (e.g. PCSX2 `.ps2` ⇄ PS3 `.VM2` ⇄ OPL `.vmc`, PS1 `.mcr` ⇄ `.gme` ⇄ `.VM1` ⇄ PSP/Vita `.VMP`).
 - **Rename / change region** of a save (product code, files named like the save directory are renamed too).
+- **Edit files inside a save** – built-in hex editor (overwrite, undo, go to, search hex/text, value inspector to read and
+  write numbers at the cursor) with **comparison** against the same file on another card or in a backup (differences
+  highlighted, jump between them, hand-off to WinMerge); "Open with …" any program (e.g. HxD) – saving there offers to
+  apply the change; export / replace single files. Everything stays in memory until the card is saved (with backup).
 - **Signed formats** – PSP/Vita `.VMP` cards and PS3 `.PSV` saves are signed correctly when written
   (verified against genuine, Sony-signed VMP files).
 - **Health check & repair** – status badge per card (✔ / ⚠ / ✖) and a check dialog:

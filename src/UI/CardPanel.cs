@@ -147,6 +147,8 @@ public sealed class CardPanel : Panel
         {
             // components that are not part of the Controls collection are not disposed automatically
             _tip.Dispose();
+            foreach (var x in ExternalEdits) x.Dispose();
+            ExternalEdits.Clear();
             _ctx.Dispose();
         }
         base.Dispose(disposing);
@@ -235,6 +237,14 @@ public sealed class CardPanel : Panel
         _btnSave.Enabled = Card.IsModified && Card.CanWrite;
         _btnSave.ForeColor = Card.IsModified ? Theme.Warn : Theme.Text;
     }
+
+    /// <summary>Called by the file editors (hex editor, external program) after a save was changed.</summary>
+    public void NotifySaveEdited(string saveName) => AfterChange(new[] { saveName });
+
+    /// <summary>Running "open with" sessions; ended when the panel closes.</summary>
+    internal readonly List<IDisposable> ExternalEdits = new();
+
+    internal ICardHost Host => _host;
 
     void AfterChange(IEnumerable<string>? select = null)
     {
@@ -751,7 +761,7 @@ public sealed class CardPanel : Panel
 
     void ShowProperties(CardEntry e)
     {
-        using var dlg = new PropertiesDialog(e, Card);
+        using var dlg = new PropertiesDialog(e, Card, new SaveFileEditor(this, e.Name));
         dlg.ShowDialog(this);
     }
 

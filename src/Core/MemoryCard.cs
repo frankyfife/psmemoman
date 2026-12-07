@@ -57,6 +57,25 @@ public abstract class MemoryCard
 
     public CardEntry? Find(string name) => Entries.FirstOrDefault(e => e.Name == name);
 
+    /// <summary>
+    /// Replaces a save by a changed version of it (e.g. one file edited). If the new version does not fit,
+    /// the original is restored and the exception is passed on – the card is never left without the save.
+    /// </summary>
+    public void Replace(CardEntry entry, SaveGame updated)
+    {
+        if (SpaceNeeded(updated) > FreeBytes + entry.Size)
+            throw new CardFullException(L.T("Nicht genug Platz auf der Karte für die geänderte Version.",
+                                             "Not enough space on the card for the changed version."));
+        var original = entry.Save;
+        Delete(entry);
+        try { Import(updated); }
+        catch
+        {
+            try { Import(original); } catch { /* the file on disk is still unchanged until saving */ }
+            throw;
+        }
+    }
+
     public void MarkSaved() => IsModified = false;
     protected void MarkModified() => IsModified = true;
 

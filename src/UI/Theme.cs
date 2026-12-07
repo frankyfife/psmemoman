@@ -153,6 +153,8 @@ public sealed class AppSettings
     public bool AnimateIcons { get; set; } = true;
     public bool ReopenCards { get; set; } = true;
     public string Language { get; set; } = "";
+    public string ExternalEditor { get; set; } = "";
+    public string CompareTool { get; set; } = "";
     public string LastExportDir { get; set; } = "";
     public string LastImportDir { get; set; } = "";
     public string LastCardDir { get; set; } = "";

@@ -327,6 +327,46 @@ foreach (var (mb, ecc) in new[] { (8, true), (8, false), (16, true) })
     Check(Directory.Exists(AppPaths.DataDir), "Datenordner verfügbar: " + AppPaths.DataDir);
 }
 
+// editing single files inside a save (hex editor / open with / replace)
+{
+    var ec = (Ps2Card)CardIO.Open(Path.Combine(testDir, "user_Mcd001.ps2"));
+    var target = ec.Entries.First(e => e.Save.Ps2!.Files.Count > 1);
+    var others = ec.Entries.Where(e => e != target).Select(e => e.Save.Clone()).ToList();
+    var file = target.Save.Ps2!.Files.OrderByDescending(f => f.Data.Length).First();
+    var changed = (byte[])file.Data.Clone();
+    changed[16] ^= 0xFF; changed[changed.Length - 1] ^= 0x55;
+    ec.Replace(target, target.Save.WithFile(file.Name, changed));
+    var after = ec.Find(target.Name)!;
+    Check(after.Save.GetFileData(file.Name)!.AsSpan().SequenceEqual(changed) && ec.IsModified && ec.Check().All(m => m.Contains("verlorene", StringComparison.Ordinal)),
+        $"Datei im Save ersetzt: {target.Name}/{file.Name} ({changed.Length:#,0} Bytes)");
+    Check(others.All(o => ec.Find(o.Name) is { } x && SaveFormats.SameContent(o, x.Save)), "Andere Saves unverändert");
+    // grow a file
+    var bigger = new byte[file.Data.Length + 5000]; changed.CopyTo(bigger, 0);
+    ec.Replace(ec.Find(target.Name)!, ec.Find(target.Name)!.Save.WithFile(file.Name, bigger));
+    Check(ec.Find(target.Name)!.Save.GetFileData(file.Name)!.Length == bigger.Length && ec.Check().All(m => m.Contains("verlorene", StringComparison.Ordinal)), "Datei vergrößert, Karte konsistent");
+    // too big for the card: exception, original kept
+    var before = ec.Find(target.Name)!.Save.Clone();
+    bool threw = false;
+    try { ec.Replace(ec.Find(target.Name)!, ec.Find(target.Name)!.Save.WithFile(file.Name, new byte[ec.FreeBytes + 4 * 1024 * 1024 > 60_000_000 ? 1 : (int)(ec.FreeBytes + 4 * 1024 * 1024)])); }
+    catch (CardFullException) { threw = true; }
+    Check(threw && ec.Find(target.Name) is { } kept && SaveFormats.SameContent(before, kept.Save), "Zu groß: abgelehnt, Original bleibt erhalten");
+    // written card is valid
+    string outCard = Path.Combine(outDir, "edited.ps2");
+    ec.Commit(outCard);
+    Check(CardIO.Open(outCard).Find(target.Name)!.Save.GetFileData(file.Name)!.AsSpan().SequenceEqual(bigger), "Geänderte Karte gespeichert und wieder gelesen");
+
+    // PS1: block data must stay a multiple of 8 KB
+    var p1 = new Ps1Card(Ps1Card.FormatRaw(), "x.mcr", "x");
+    p1.Import(new SaveGame { Ps1 = MakePs1Save("BESLES-77777EDIT", 2) });
+    var pe = p1.Entries[0];
+    var pdata = (byte[])pe.Save.Ps1!.Data.Clone(); pdata[0x300] = 0x42;
+    p1.Replace(pe, pe.Save.WithFile(pe.Name, pdata));
+    Check(p1.Entries[0].Save.Ps1!.Data[0x300] == 0x42 && p1.Entries.Count == 1, "PS1-Save per Datei-Ersetzen geändert");
+    bool bad = false;
+    try { p1.Entries[0].Save.WithFile(pe.Name, new byte[1000]); } catch (InvalidDataException) { bad = true; }
+    Check(bad, "PS1: ungültige Größe wird abgelehnt");
+}
+
 // LZARI raw roundtrips
 var rnd = new Random(1);
 foreach (int len in new[] { 1, 2, 59, 60, 61, 4096, 10000, 300000 })

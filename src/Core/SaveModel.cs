@@ -273,4 +273,41 @@ public sealed class SaveGame
     /// <summary>Replaces the region letter of a "B?SLxS-…" name (A = USA, E = Europe, I = Japan …).</summary>
     public static string WithRegionPrefix(string name, char region) =>
         name.Length >= 2 && name[0] == 'B' ? name[0] + region.ToString() + name[2..] : name;
+
+    /// <summary>
+    /// The files of the save for editing: a PS2 save has its directory files, a PS1 save is one file
+    /// (its block data) named like the save.
+    /// </summary>
+    public IReadOnlyList<(string Name, byte[] Data)> EditableFiles =>
+        Ps2 != null ? Ps2.Files.Select(f => (f.Name, f.Data)).ToList() : new List<(string, byte[])> { (Ps1!.FileName, Ps1.Data) };
+
+    public byte[]? GetFileData(string name) =>
+        Ps2 != null ? Ps2.Files.FirstOrDefault(f => f.Name == name)?.Data : name == Ps1!.FileName ? Ps1.Data : null;
+
+    /// <summary>Copy of the save with one file's content replaced (modification time = now).</summary>
+    public SaveGame WithFile(string name, byte[] data)
+    {
+        var c = Clone();
+        if (c.Ps2 != null)
+        {
+            var f = c.Ps2.Files.FirstOrDefault(x => x.Name == name)
+                    ?? throw new InvalidOperationException(L.T($"Datei „{name}“ ist nicht im Save.", $"File \"{name}\" is not in the save."));
+            f.Data = (byte[])data.Clone();
+            f.Modified = Ps2Tod.Now;
+            c.Ps2.Modified = Ps2Tod.Now;
+        }
+        else
+        {
+            if (name != c.Ps1!.FileName) throw new InvalidOperationException(L.T($"Datei „{name}“ ist nicht im Save.", $"File \"{name}\" is not in the save."));
+            if (data.Length == 0 || data.Length % Ps1Save.BlockSize != 0 || data.Length > 15 * Ps1Save.BlockSize)
+                throw new InvalidDataException(L.T(
+                    $"PS1-Daten müssen ein Vielfaches von 8 KB sein (1–15 Blöcke), nicht {data.Length:#,0} Bytes.",
+                    $"PS1 data must be a multiple of 8 KB (1–15 blocks), not {data.Length:#,0} bytes."));
+            c.Ps1.Data = (byte[])data.Clone();
+        }
+        // an edited save is no longer the damaged original
+        c.Damaged = false;
+        c.Problem = null;
+        return c;
+    }
 }
