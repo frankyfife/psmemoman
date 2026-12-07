@@ -471,7 +471,7 @@ public sealed class MainForm : Form, ICardHost
             {
                 "Bis zu 4 Karten gleichzeitig – jede geladene Karte bekommt ein eigenes Segment, leere Segmente gibt es nicht. ✕ schließt eine Karte.",
                 "Öffnen: Kartendatei ins Fenster ziehen, „Karte öffnen“ (Strg+O) oder „Ordner-Karte“ für PCSX2-Ordnerkarten.",
-                "Neue Karte (Strg+N): PS2 – PCSX2 .ps2 (8–64 MB), PS3 .VM2, OPL .vmc / MemCard PRO2 .mc2; PS1 – .mcr/.mcd/.srm, PS3 .VM1, DexDrive .gme, VGS .vgs, PSP/Vita .VMP.",
+                "Neue Karte (Strg+N): PS2 – PCSX2 .ps2 (8–64 MB), PS3 .VM2, OPL .vmc / SD2PSX .mcd / MemCard PRO2 .mc2; PS1 – .mcr/.mcd/.srm (.mcd auch für SD2PSX), PS3 .VM1, DexDrive .gme, VGS .vgs, PSP/Vita .VMP.",
                 "„⋯ > Speichern unter / konvertieren“ wandelt Karten um, z. B. PCSX2 .ps2 ⇄ PS3 .VM2 ⇄ OPL .vmc oder PS1 .mcr ⇄ .gme ⇄ .VM1 ⇄ .VMP.",
             }),
             ("Drag & Drop", new[]
@@ -523,7 +523,7 @@ public sealed class MainForm : Form, ICardHost
             {
                 "Up to 4 cards at the same time – every loaded card gets its own panel, there are no empty panels. ✕ closes a card.",
                 "Open: drag a card file into the window, \"Open card\" (Ctrl+O) or \"Folder card\" for PCSX2 folder memory cards.",
-                "New card (Ctrl+N): PS2 – PCSX2 .ps2 (8–64 MB), PS3 .VM2, OPL .vmc / MemCard PRO2 .mc2; PS1 – .mcr/.mcd/.srm, PS3 .VM1, DexDrive .gme, VGS .vgs, PSP/Vita .VMP.",
+                "New card (Ctrl+N): PS2 – PCSX2 .ps2 (8–64 MB), PS3 .VM2, OPL .vmc / SD2PSX .mcd / MemCard PRO2 .mc2; PS1 – .mcr/.mcd/.srm (.mcd also for SD2PSX), PS3 .VM1, DexDrive .gme, VGS .vgs, PSP/Vita .VMP.",
                 "\"⋯ > Save as / convert\" converts cards, e.g. PCSX2 .ps2 ⇄ PS3 .VM2 ⇄ OPL .vmc or PS1 .mcr ⇄ .gme ⇄ .VM1 ⇄ .VMP.",
             }),
             ("Drag & drop", new[]
