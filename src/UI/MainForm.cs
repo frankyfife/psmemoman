@@ -65,7 +65,7 @@ public sealed class MainForm : Form, ICardHost
         opts.DropDownItems.Add(langMenu);
 
         var help = new ToolStripMenuItem(L.T("&Hilfe", "&Help"));
-        help.DropDownItems.Add(L.T("Bedienung …", "How to use …"), null, (_, _) => ShowHelp());
+        help.DropDownItems.Add(new ToolStripMenuItem(L.T("Bedienung …", "How to use …"), null, (_, _) => ShowHelp(), Keys.F1));
         help.DropDownItems.Add(L.T("Über …", "About …"), null, (_, _) => ShowAbout());
 
         _menu.Items.AddRange(new ToolStripItem[] { file, opts, help });
@@ -465,72 +465,111 @@ public sealed class MainForm : Form, ICardHost
 
     void ShowHelp()
     {
-        string text = L.T("""
-            MEMORY CARD MANAGER – BEDIENUNG
-
-            Karten
-              • Bis zu 4 Karten gleichzeitig. Jede geladene Karte bekommt ein eigenes Segment,
-                leere Segmente werden nicht angezeigt. ✕ schließt eine Karte.
-              • Öffnen: Karte(n) ins Fenster ziehen, Datei > Karte öffnen, oder Doppelklick auf
-                die Datei (wenn mit dem Programm verknüpft).
-              • Neue Karte: PS2 (PCSX2 .ps2 8–64 MB, PS3 .VM2, OPL .vmc / SD2PSX .mcd / MemCard PRO2 .mc2)
-                oder PS1 (.mcr/.mcd/.srm, PS3 .VM1, DexDrive .gme, VGS .vgs).
-              • „Speichern unter“ konvertiert Karten (z. B. PCSX2 .ps2 ⇄ PS3 .VM2 ⇄ OPL .vmc,
-                PS1 .mcr ⇄ .gme ⇄ .VM1).
-
-            Drag & Drop
-              • Save auf eine andere Karte ziehen = kopieren, mit Umschalt = verschieben.
-              • Save in den Explorer ziehen = Export (Format wie zuletzt beim Export gewählt).
-              • Dateien aus dem Explorer auf eine Karte ziehen = importieren
-                (PSU, MAX, CBS, SPS, XPS, PSV, ZIP, Save-Ordner, MCS, PSX/MCB/MCX/PDA, RAW).
-              • Eine komplette Karte auf ein Segment ziehen: öffnen oder alle Saves übernehmen.
-
-            Sicherheit
-              • Alle Änderungen passieren zuerst nur im Speicher (gelber Balken).
-                Erst „Speichern“ schreibt die Datei – vorher wird das neue Abbild geprüft,
-                in eine Temp-Datei geschrieben, zurückgelesen und erst dann ersetzt.
-              • Vor jedem Überschreiben landet die alte Datei im Ordner „Backups“.
-              • Exporte überschreiben nie vorhandene Dateien.
-              • Bei Ordner-Karten werden gelöschte Saves in den Backup-Ordner verschoben.
-              • Tipp: Karte in PCSX2 vorher auswerfen bzw. PCSX2 schließen.
-
-            Tasten
-              Strg+N neue Karte · Strg+O öffnen · Strg+S alle speichern · Entf löschen
-              Strg+A alle auswählen · Enter Eigenschaften
-            """, """
-            MEMORY CARD MANAGER – HOW TO USE
-
-            Cards
-              • Up to 4 cards at the same time. Every loaded card gets its own segment,
-                empty segments are not shown. ✕ closes a card.
-              • Open: drag card(s) into the window, File > Open card, or double-click
-                the file (if associated with the program).
-              •  New card: PS2 (PCSX2 .ps2 8–64 MB, PS3 .VM2, OPL .vmc / SD2PSX .mcd / MemCard PRO2 .mc2)
-                or PS1 (.mcr/.mcd/.srm, PS3 .VM1, DexDrive .gme, VGS .vgs).
-              • "Save as" converts cards (e.g. PCSX2 .ps2 ⇄ PS3 .VM2 ⇄ OPL .vmc,
-                PS1 .mcr ⇄ .gme ⇄ .VM1).
-
-            Drag & drop
-              • Drag a save onto another card = copy, with Shift = move.
-              • Drag a save into Explorer = export (format as last chosen for export).
-              • Drag files from Explorer onto a card = import
-                (PSU, MAX, CBS, SPS, XPS, PSV, ZIP, save folders, MCS, PSX/MCB/MCX/PDA, RAW).
-              • Drag a complete card onto a segment: open it or take over all its saves.
-
-            Safety
-              • All changes happen in memory first (yellow bar).
-                Only "Save" writes the file – before that, the new image is checked,
-                written to a temp file, read back and only then replaced.
-              • Before every overwrite, the old file goes into the "Backups" folder.
-              • Exports never overwrite existing files.
-              • With folder cards, deleted saves are moved to the backup folder.
-              • Tip: eject the card in PCSX2 first or close PCSX2.
-
-            Keys
-              Ctrl+N new card · Ctrl+O open · Ctrl+S save all · Del delete
-              Ctrl+A select all · Enter properties
-            """);
-        using var dlg = new TextReportDialog(L.T("Bedienung", "How to use"), text);
+        var de = new (string, string[])[]
+        {
+            ("Karten", new[]
+            {
+                "Bis zu 4 Karten gleichzeitig – jede geladene Karte bekommt ein eigenes Segment, leere Segmente gibt es nicht. ✕ schließt eine Karte.",
+                "Öffnen: Kartendatei ins Fenster ziehen, „Karte öffnen“ (Strg+O) oder „Ordner-Karte“ für PCSX2-Ordnerkarten.",
+                "Neue Karte (Strg+N): PS2 – PCSX2 .ps2 (8–64 MB), PS3 .VM2, OPL .vmc / SD2PSX .mcd / MemCard PRO2 .mc2; PS1 – .mcr/.mcd/.srm (.mcd auch für SD2PSX), PS3 .VM1, DexDrive .gme, VGS .vgs, PSP/Vita .VMP.",
+                "„⋯ > Speichern unter / konvertieren“ wandelt Karten um, z. B. PCSX2 .ps2 ⇄ PS3 .VM2 ⇄ OPL .vmc oder PS1 .mcr ⇄ .gme ⇄ .VM1 ⇄ .VMP.",
+            }),
+            ("Drag & Drop", new[]
+            {
+                "Save auf eine andere Karte ziehen = kopieren, mit gedrückter Umschalt-Taste = verschieben.",
+                "Save in den Explorer oder auf den Desktop ziehen = exportieren (Format wie zuletzt beim Export gewählt).",
+                "Dateien oder Ordner aus dem Explorer auf eine Karte ziehen = importieren (PSU, MAX, CBS, SPS/XPS, PSV, ZIP, Save-Ordner, MCS, PSX/MCB/MCX/PDA, RAW).",
+                "Eine komplette Kartendatei auf ein Segment ziehen: als eigene Karte öffnen oder alle Saves daraus übernehmen.",
+            }),
+            ("Savegames", new[]
+            {
+                "Doppelklick oder Enter zeigt die Eigenschaften mit großem, animiertem Icon und Dateiliste.",
+                "Rechtsklick: Exportieren, Kopieren/Verschieben nach, Umbenennen / Region ändern, Löschen.",
+                "PS1-Saves passen nur auf PS1-Karten, PS2-Saves nur auf PS2-Karten.",
+                "Ein Spiel findet nur Saves mit seinem eigenen Produktcode (z. B. BESLES-… = PAL, BASLUS-… = USA). Andere Regionen gehen manchmal nach dem Umbenennen – ohne Gewähr.",
+            }),
+            ("Prüfen, Reparieren, Retten", new[]
+            {
+                "Oben rechts im Kartenkopf steht der Zustand: ✔ OK, ⚠ Warnungen oder ✖ Fehler – ein Klick öffnet die Kartenprüfung.",
+                "„Reparieren“ behebt nur sichere Dinge (ECC-Bitfehler, verlorene Cluster, PS1-Prüfsummen und verwaiste Blöcke).",
+                "Beschädigte Saves sind rot markiert und lassen sich per Export retten; fehlende Teile werden mit Nullen gefüllt.",
+                "Rettungsimport (ohne Gewähr) für beschädigte Save-Dateien: wird beim Import automatisch angeboten oder über „⋯ > Rettungsimport“.",
+                "PS1: gelöschte Saves lassen sich wiederherstellen, solange ihre Blöcke nicht überschrieben sind.",
+                "„⋯ > Backup zurückspielen“ holt jede frühere, von diesem Programm gespeicherte Version der Karte zurück.",
+            }),
+            ("Sicherheit", new[]
+            {
+                "Änderungen passieren zuerst nur im Speicher (gelber Balken). Erst „Speichern“ schreibt die Datei.",
+                "Beim Speichern wird das neue Abbild geprüft, in eine Temp-Datei geschrieben, zurückgelesen und erst dann ersetzt.",
+                "Vorher landet die alte Datei im Ordner „Backups“ (die letzten 30 Versionen pro Karte).",
+                "Exporte überschreiben nie vorhandene Dateien. Bei Ordner-Karten werden gelöschte Saves in den Backup-Ordner verschoben.",
+                "Tipp: Karte in PCSX2 vorher auswerfen bzw. den Emulator schließen.",
+            }),
+            ("PSP, Vita, PS3, RetroArch", new[]
+            {
+                "PSP: ms0:/PSP/SAVEDATA/<TITEL-ID>/SCEVMC0.VMP – Vita (HENkaku): ux0:/pspemu/PSP/SAVEDATA/<TITEL-ID>/. Die Signatur wird beim Speichern neu berechnet.",
+                "PS3: PSV-Dateien nach PS3/EXPORT/PSV/ auf einen USB-Stick kopieren.",
+                "RetroArch: Beetle PSX / SwanStation nutzen .srm bzw. <Spiel>.1.mcr, LRPS2 nutzt PCSX2-.ps2-Karten. Core vor dem Bearbeiten schließen.",
+            }),
+            ("Tasten", new[]
+            {
+                "Strg+N neue Karte · Strg+O öffnen · Strg+S alle speichern",
+                "Entf löschen · Strg+A alle auswählen · Enter Eigenschaften",
+            }),
+        };
+        var en = new (string, string[])[]
+        {
+            ("Cards", new[]
+            {
+                "Up to 4 cards at the same time – every loaded card gets its own panel, there are no empty panels. ✕ closes a card.",
+                "Open: drag a card file into the window, \"Open card\" (Ctrl+O) or \"Folder card\" for PCSX2 folder memory cards.",
+                "New card (Ctrl+N): PS2 – PCSX2 .ps2 (8–64 MB), PS3 .VM2, OPL .vmc / SD2PSX .mcd / MemCard PRO2 .mc2; PS1 – .mcr/.mcd/.srm (.mcd also for SD2PSX), PS3 .VM1, DexDrive .gme, VGS .vgs, PSP/Vita .VMP.",
+                "\"⋯ > Save as / convert\" converts cards, e.g. PCSX2 .ps2 ⇄ PS3 .VM2 ⇄ OPL .vmc or PS1 .mcr ⇄ .gme ⇄ .VM1 ⇄ .VMP.",
+            }),
+            ("Drag & drop", new[]
+            {
+                "Drag a save onto another card = copy, hold Shift = move.",
+                "Drag a save into Explorer or onto the desktop = export (format as last chosen in the export dialog).",
+                "Drag files or folders from Explorer onto a card = import (PSU, MAX, CBS, SPS/XPS, PSV, ZIP, save folders, MCS, PSX/MCB/MCX/PDA, RAW).",
+                "Drop a whole card file onto a panel: open it as a separate card or take over all of its saves.",
+            }),
+            ("Saves", new[]
+            {
+                "Double-click or Enter shows the properties with a large animated icon and the file list.",
+                "Right-click: export, copy/move to, rename / change region, delete.",
+                "PS1 saves only fit on PS1 cards, PS2 saves only on PS2 cards.",
+                "A game only finds saves with its own product code (e.g. BESLES-… = PAL, BASLUS-… = USA). Other regions sometimes work after renaming – no guarantee.",
+            }),
+            ("Check, repair, rescue", new[]
+            {
+                "The card header shows the status at the top right: ✔ OK, ⚠ warnings or ✖ errors – click it to open the card check.",
+                "\"Repair\" only fixes safe things (ECC bit errors, lost clusters, PS1 checksums and orphaned blocks).",
+                "Damaged saves are marked red and can be rescued by exporting them; missing parts are filled with zeros.",
+                "Rescue import (no guarantee) for damaged save files: offered automatically when an import fails, or via \"⋯ > Rescue import\".",
+                "PS1: deleted saves can be restored as long as their blocks have not been overwritten.",
+                "\"⋯ > Restore backup\" brings back any earlier version of the card saved by this program.",
+            }),
+            ("Safety", new[]
+            {
+                "Changes happen in memory first (yellow bar). Only \"Save\" writes the file.",
+                "When saving, the new image is verified, written to a temporary file, read back and only then replaces the card.",
+                "Before that, the old file is copied to the \"Backups\" folder (the last 30 versions per card are kept).",
+                "Exports never overwrite existing files. For folder cards, deleted saves are moved to the backup folder.",
+                "Tip: eject the card in PCSX2 or close the emulator first.",
+            }),
+            ("PSP, Vita, PS3, RetroArch", new[]
+            {
+                "PSP: ms0:/PSP/SAVEDATA/<TITLE-ID>/SCEVMC0.VMP – Vita (HENkaku): ux0:/pspemu/PSP/SAVEDATA/<TITLE-ID>/. The signature is recomputed when saving.",
+                "PS3: copy PSV files to PS3/EXPORT/PSV/ on a USB drive.",
+                "RetroArch: Beetle PSX / SwanStation use .srm or <game>.1.mcr, LRPS2 uses PCSX2 .ps2 cards. Close the core before editing.",
+            }),
+            ("Keys", new[]
+            {
+                "Ctrl+N new card · Ctrl+O open · Ctrl+S save all",
+                "Del delete · Ctrl+A select all · Enter properties",
+            }),
+        };
+        using var dlg = new HelpDialog(L.T("Bedienung", "How to use") + " – PSMemoMan " + Version, L.En ? en : de);
         dlg.ShowDialog(this);
     }
 

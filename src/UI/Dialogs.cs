@@ -6,6 +6,21 @@ namespace MemcardManager.UI;
 /// <summary>Common base with the dark theme.</summary>
 public class DarkForm : Form
 {
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        ApplyDarkScrollbars(this);
+    }
+
+    static void ApplyDarkScrollbars(Control parent)
+    {
+        foreach (Control c in parent.Controls)
+        {
+            if (c is ListBox or ListView or TextBoxBase or ScrollBar) Theme.DarkScrollbars(c);
+            ApplyDarkScrollbars(c);
+        }
+    }
+
     public DarkForm()
     {
         BackColor = Theme.Panel;
@@ -597,21 +612,88 @@ public sealed class TextReportDialog : DarkForm
     public TextReportDialog(string title, string text)
     {
         Text = title;
-        ClientSize = Dpi.S(new Size(640, 420));
+        ClientSize = Dpi.S(new Size(680, 440));
         FormBorderStyle = FormBorderStyle.Sizable;
+        MinimumSize = Dpi.S(new Size(420, 260));
         var tb = new TextBox
         {
             Multiline = true, ReadOnly = true, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical, WordWrap = true,
-            BackColor = Theme.Row, ForeColor = Theme.Text, BorderStyle = BorderStyle.None, Font = new Font("Consolas", 9.5f),
-            Text = text.Replace("\r\n", "\n").Replace("\n", Environment.NewLine)
+            BackColor = Theme.Row, ForeColor = Theme.Text, BorderStyle = BorderStyle.None, Font = new Font("Segoe UI", 10f),
+            // Windows text boxes only break lines at CRLF
+            Text = text.ReplaceLineEndings("\r\n"), TabStop = false
         };
-        var host = new Panel { Dock = DockStyle.Fill, Padding = Dpi.S(new Padding(12)) };
+        Theme.DarkScrollbars(tb);
+        var host = new Panel { Dock = DockStyle.Fill, Padding = Dpi.S(new Padding(14, 12, 6, 12)), BackColor = Theme.Row };
         host.Controls.Add(tb);
         var ok = MakeButton("OK", DialogResult.OK);
         Controls.Add(host);
         Controls.Add(ButtonRow(ok));
         AcceptButton = ok;
         CancelButton = ok;
-        Shown += (_, _) => { tb.SelectionStart = 0; tb.SelectionLength = 0; ok.Focus(); };
+        Shown += (_, _) => { tb.Select(0, 0); ok.Focus(); };
+    }
+}
+
+/// <summary>Help window: sections with bold headings and wrapped, indented bullet points.</summary>
+public sealed class HelpDialog : DarkForm
+{
+    readonly Font _head = new("Segoe UI Semibold", 12f);
+    readonly Font _body = new("Segoe UI", 10f);
+
+    public HelpDialog(string title, IEnumerable<(string Heading, string[] Items)> sections)
+    {
+        Text = title;
+        ClientSize = Dpi.S(new Size(760, 600));
+        FormBorderStyle = FormBorderStyle.Sizable;
+        MinimumSize = Dpi.S(new Size(460, 320));
+        var rtb = new RichTextBox
+        {
+            Dock = DockStyle.Fill, ReadOnly = true, BorderStyle = BorderStyle.None, BackColor = Theme.Row, ForeColor = Theme.Text,
+            ScrollBars = RichTextBoxScrollBars.Vertical, WordWrap = true, DetectUrls = false, TabStop = false, ShortcutsEnabled = true
+        };
+        Theme.DarkScrollbars(rtb);
+        // insert all text first, then format ranges – appending formatted pieces makes RichEdit
+        // carry fonts over (first item too large, text after symbol glyphs turning bold)
+        var sb = new System.Text.StringBuilder();
+        var headRanges = new List<(int Start, int Len)>();
+        var itemRanges = new List<(int Start, int Len)>();
+        foreach (var (heading, items) in sections)
+        {
+            if (sb.Length > 0) sb.Append('\n');
+            headRanges.Add((sb.Length, heading.Length));
+            sb.Append(heading).Append('\n');
+            foreach (var it in items)
+            {
+                itemRanges.Add((sb.Length, it.Length));
+                sb.Append(it).Append('\n');
+            }
+        }
+        rtb.Text = sb.ToString();
+        rtb.SelectAll();
+        rtb.SelectionFont = _body;
+        rtb.SelectionColor = Theme.Text;
+        foreach (var (s, l) in headRanges)
+        {
+            rtb.Select(s, l);
+            rtb.SelectionFont = _head;
+            rtb.SelectionColor = Theme.Accent;
+        }
+        rtb.BulletIndent = Dpi.S(12);
+        foreach (var (s, l) in itemRanges)
+        {
+            rtb.Select(s, l);
+            rtb.SelectionBullet = true;
+            rtb.SelectionIndent = Dpi.S(8);
+            rtb.SelectionHangingIndent = Dpi.S(14);
+        }
+        FormClosed += (_, _) => { _head.Dispose(); _body.Dispose(); };
+        var host = new Panel { Dock = DockStyle.Fill, Padding = Dpi.S(new Padding(16, 12, 6, 12)), BackColor = Theme.Row };
+        host.Controls.Add(rtb);
+        var ok = MakeButton("OK", DialogResult.OK);
+        Controls.Add(host);
+        Controls.Add(ButtonRow(ok));
+        AcceptButton = ok;
+        CancelButton = ok;
+        Shown += (_, _) => { rtb.Select(0, 0); rtb.ScrollToCaret(); ok.Focus(); };
     }
 }

@@ -16,6 +16,21 @@ public static class Dpi
 
 public static class Theme
 {
+    [System.Runtime.InteropServices.DllImport("uxtheme.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern int SetWindowTheme(IntPtr hwnd, string? appName, string? idList);
+
+    /// <summary>Gives a control the dark Windows scrollbars (Windows 10 1809+; ignored elsewhere).</summary>
+    public static void DarkScrollbars(Control c)
+    {
+        void Apply()
+        {
+            try { _ = SetWindowTheme(c.Handle, "DarkMode_Explorer", null); }
+            catch { /* older Windows: keep the default look */ }
+        }
+        if (c.IsHandleCreated) Apply();
+        c.HandleCreated += (_, _) => Apply();
+    }
+
     public static readonly Color Back = Color.FromArgb(24, 26, 31);
     public static readonly Color Panel = Color.FromArgb(34, 37, 44);
     public static readonly Color Header = Color.FromArgb(43, 47, 56);
